@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f7f9">
+<title>Сообщения — iMessage</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;background:#e9e9ed;color:#111}
+body{display:flex;justify-content:center;align-items:center;padding:12px}
+.phone{width:min(100vw,440px);height:min(956px,calc(100dvh - 24px));min-height:580px;aspect-ratio:440/956;background:#f7f7f9;border:1px solid #d5d5da;border-radius:38px;overflow:hidden;box-shadow:0 12px 45px #0002;display:flex;flex-direction:column;position:relative}
+.listview{display:flex;flex-direction:column;flex:1;min-height:0}
+.top{padding:18px 20px 12px;display:flex;align-items:center;justify-content:flex-start}
+.top h1{font-size:31px;letter-spacing:-1.1px;margin:0;font-weight:750}
+.search{margin:0 15px 12px;background:#e8e8ed;border-radius:11px;padding:9px 12px;display:flex;gap:8px;color:#85858b;font-size:15px}.search input{border:0;outline:0;background:transparent;font:inherit;width:100%;color:#222}
+.chatlist{padding:0 15px;overflow:auto;flex:1}
+.chatrow{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid #e2e2e6;cursor:pointer;min-height:79px}
+.avatar{width:50px;height:50px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;color:white;font-size:19px;font-weight:650}
+.avbank{background:linear-gradient(140deg,#2772b9,#12417b)}.avsofia{background:linear-gradient(140deg,#efb5c6,#b65e83)}.avalice{background:linear-gradient(140deg,#b8a3e7,#7254ae)}.avwife{background:linear-gradient(140deg,#e7a6a0,#a94c57)}.avdaughter{background:linear-gradient(140deg,#f3c66e,#db8e35)}.avvictor{background:linear-gradient(140deg,#818c9c,#354457)}
+.info{min-width:0;flex:1}.line{display:flex;justify-content:space-between;gap:8px;align-items:center}.name{font-size:16px;font-weight:650}.time{font-size:11px;color:#929298;white-space:nowrap}.preview{font-size:13px;color:#85858c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px}.chev{color:#c5c5ca;font-size:22px}
+.conversation{display:none;flex:1;min-height:0;flex-direction:column;background:white}
+.convhead{height:83px;flex-shrink:0;background:#f7f7f9;border-bottom:1px solid #e4e4e7;padding:5px 10px 8px;text-align:center;position:relative}
+.back{position:absolute;left:12px;top:24px;color:#1685e9;font-size:15px;cursor:pointer}
+.convavatar{width:37px;height:37px;margin:0 auto 3px;border-radius:50%;display:grid;place-items:center;color:white;font-weight:650}
+.convname{font-size:14px;font-weight:650}.convmeta{font-size:10px;color:#888;margin-top:2px}
+.messages{flex:1;min-height:0;overflow-y:auto;padding:13px 11px 18px;display:flex;flex-direction:column;gap:7px;background:white}
+.date{text-align:center;color:#96969b;font-size:10px;font-weight:600;margin:10px 0 5px}
+.bubble{max-width:82%;padding:9px 12px;border-radius:17px;font-size:14px;line-height:1.38;white-space:pre-wrap;overflow-wrap:anywhere}
+.incoming{background:#e9e9eb;align-self:flex-start;border-bottom-left-radius:5px;color:#161616}.outgoing{background:#1685e9;align-self:flex-end;border-bottom-right-radius:5px;color:white}.deleted{align-self:center;color:#999;font-size:12px;font-style:italic;padding:5px 10px}.receipt{align-self:flex-end;color:#8b8b91;font-size:10px;margin-top:-4px;margin-right:5px}
+.inputbar{height:57px;flex-shrink:0;border-top:1px solid #e6e6e9;background:#f8f8fa;padding:8px 12px;display:flex;align-items:center;gap:9px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.plus{font-size:23px;color:#8b8b91}.fakeinput{background:white;border:1px solid #d8d8dd;border-radius:20px;padding:9px 13px;flex:1;font-size:13px;color:#aaa}.send{color:#1685e9;font-size:19px}
+.homebar{height:5px;width:108px;border-radius:5px;background:#222;flex-shrink:0;margin:5px auto 7px}
+@media(max-width:500px){body{padding:0;background:#f7f7f9}.phone{width:100vw;height:100dvh;max-height:none;min-height:0;border:0;border-radius:0;box-shadow:none}.top{padding-top:max(18px,env(safe-area-inset-top))}.homebar{margin-bottom:max(7px,env(safe-area-inset-bottom))}}
+</style>
+</head>
+<body>
+<div class="phone">
+ <section class="listview" id="list">
+  <div class="top"><h1>Сообщения</h1></div>
+  <div class="search"><span>⌕</span><input id="search" placeholder="Поиск"></div>
+  <div class="chatlist" id="chats"></div>
+ </section>
+ <section class="conversation" id="conversation">
+  <div class="convhead"><div class="back" id="back">‹ Сообщения</div><div class="convavatar" id="convavatar"></div><div class="convname" id="convname"></div><div class="convmeta">iMessage</div></div>
+  <div class="messages" id="messages"></div>
+  <div class="inputbar"><span class="plus">⊕</span><div class="fakeinput">iMessage</div><span class="send">↑</span></div>
+ </section>
+ <div class="homebar"></div>
+</div>
+<script>
+const chats=[
+{id:"bank",name:"Банк",initial:"Б",cls:"avbank",time:"9 дек.",messages:[
+["date","Пятница, 5 декабря"],["in","Напоминаем о необходимости внести очередной платеж по кредитному договору 1122№32. Срок оплаты — 8 декабря."],
+["date","Понедельник, 8 декабря"],["in","По кредитному договору 1122№32 зафиксирована просрочка платежа. Просим погасить задолженность в ближайшее время во избежание начисления дополнительных процентов и штрафов."],
+["date","Вторник, 9 декабря"],["in","Уведомление об операции: снятие наличных денежных средств на сумму 2 500 000 ₽."],["in","Операция по снятию наличных денежных средств на сумму 2 500 000 ₽ успешно выполнена."]]},
+{id:"lidia",name:"Лидия Сергеевна",initial:"ЛС",cls:"avvictor",time:"9 дек.",messages:[
+["date","Вторник, 9 декабря"],["outread","Я говорил, не заходить ко мне в кабинет! Это последнее предупреждение"]]},
+{id:"margarita",name:"Маргарита",initial:"М",cls:"avwife",time:"Сегодня",messages:[
+["date","Понедельник, 14 марта 2022"],["in","Артур, нам нужно встретиться. Я не собираюсь обсуждать это сообщениями."],["in","Ты можешь хотя бы ответить?"],
+["date","Четверг, 7 сентября 2023"],["in","Я звонила тебе три раза. Почему ты не берёшь трубку?"],["in","Это уже просто неуважение. Перезвони мне."],
+["date","Вторник, 21 мая 2024"],["in","Я хочу поговорить спокойно. Давай встретимся, пожалуйста."],["in","Артур, я жду ответа."],
+["date","Воскресенье, 16 февраля 2025"],["in","Ты правда думаешь, что можно просто исчезнуть и ничего не объяснить?"],["in","Позвони мне. Нам нужно всё обсудить."],
+["date","Пятница, 20 ноября 2026"],["in","Я больше не собираюсь делать вид, что ничего не происходит."],["in","Ответь мне."],
+["date","Понедельник, 7 декабря 2026"],["in","Артур, я хочу увидеться. Напиши, когда сможешь."],["in","Ты снова меня игнорируешь? Это уже начинает злить."],
+["date","Вторник, 8 декабря 2026"],["in","Я буду ждать звонка сегодня. Не заставляй меня опять всё выяснять самой."],
+["date","Среда, 9 декабря 2026"],["out","Здравствуй, понимаю что пропал, так надо было. Прошу приходи 10 декабря в 19:00 на ужин, надо поговорить"],["in","Хорошо. Я буду."]]},
+{id:"alice",name:"Алиса",initial:"А",cls:"avalice",time:"9 дек.",messages:[
+["date","Вторник, 9 декабря"],["in","Папа, я все подписала, как ты и просил"],["deleted","Сообщение удалено"],["out","Отлично, приходи 10 декабря в гости, буду тебя ждать, дорогая"]]},
+{id:"pavel",name:"Павел Юрист",initial:"П",cls:"avbank",time:"9 дек.",messages:[
+["date","Четверг, 3 декабря"],["out","Павел, добрый день. Посмотрел последние расчёты по проекту. Нужно будет уточнить пару позиций в смете."],["in","Добрый день, Артур. Да, конечно. Подготовлю документы."],
+["date","Понедельник, 7 декабря"],["in","Отправил обновлённую таблицу и расчёты. Проверьте, пожалуйста."],["out","Получил, спасибо. В целом всё выглядит нормально."],
+["date","Среда, 9 декабря"],["out","Павел, приходи 10 декабря вечером. Мне понадобится твоя помощь. И возьми с собой дочь Анну."]]},
+{id:"unknown",name:"Неизвестный номер",initial:"?",cls:"avvictor",time:"9 дек.",messages:[
+["date","Понедельник, 7 декабря"],["deleted","Сообщение удалено"],["deleted","Сообщение удалено"],["deleted","Сообщение удалено"],
+["date","Вторник, 8 декабря"],["deleted","Сообщение удалено"],["date","Среда, 9 декабря"],["in","код 1329"]]},
+{id:"olesya",name:"Олеся",initial:"О",cls:"avalice",time:"8 дек.",messages:[
+["date","Пятница, 4 декабря"],["out","Олеся, добрый день. Пришлите, пожалуйста, предварительную смету по мероприятию."],["in","Добрый день! Да, сегодня соберу и отправлю."],
+["date","Воскресенье, 6 декабря"],["in","Отправила смету. Вынесла отдельно площадку, оборудование, питание и техническое сопровождение."],["out","Спасибо. По оборудованию нужно немного скорректировать сумму."],
+["date","Вторник, 8 декабря"],["in","Внесла правки и отправила обновлённую смету. Посмотрите, пожалуйста, всё ли теперь верно."]]},
+{id:"sofia",name:"София (доченька)",initial:"С",cls:"avsofia",time:"1 дек.",messages:[
+["date","Воскресенье, 29 ноября"],["in","Пап, привет. Ты хотел поговорить?"],["out","Да, София. Есть несколько вещей, которые я больше не хочу откладывать."],["in","Это связано с тем, что произошло в доме?"],["out","В том числе. Но лучше поговорить лично."],["date","Вторник, 1 декабря"],["out","Я жду тебя и Михаила 11 декабря. Приезжайте оба."],["in","Пап, а почему именно сейчас?"],["out","Потому что дальше молчать уже нельзя."],["in","Хорошо. Я поговорю с Мишей."],["out","И ещё, София. Пожалуйста, пока никому не рассказывай о нашем разговоре."]]},
+{id:"wife",name:"Супруга",initial:"С",cls:"avwife",time:"1 дек.",messages:[
+["date","Суббота, 28 ноября"],["in","Ты опять весь вечер провёл в кабинете."],["out","Было много работы."],["in","Артур, мы оба знаем, что дело не только в работе."],["out","Не сейчас, пожалуйста."],["in","А когда? Ты уже несколько недель от меня что-то скрываешь."],["date","Понедельник, 30 ноября"],["out","Нам нужно поговорить наедине."],["in","Я слушаю."],["out","Не по телефону. Давай после 11 декабря."],["in","Почему после этой даты?"],["out","Потому что сначала я должен расставить всё по местам."],["date","Вторник, 1 декабря"],["in","Я надеюсь, ты понимаешь, что я тоже имею право знать правду."],["out","Понимаю. И ты её узнаешь."]]},
+{id:"victor",name:"Виктор (брат)",initial:"В",cls:"avvictor",time:"1 дек.",messages:[
+["date","Понедельник, 23 ноября"],["out","Виктор, нам нужно встретиться."],["in","По какому поводу?"],["out","По семейному вопросу. И не только."],["in","Артур, если опять про старые истории, то я не хочу в это лезть."],["out","На этот раз всё серьёзнее."],["in","Ты всегда так говоришь."],["date","Понедельник, 30 ноября"],["out","Приезжай ко мне 11 декабря. Хочу поговорить лично."],["in","Не знаю, Артур. У меня свои дела."],["out","Пожалуйста, Виктор. Это важно. Я не стал бы просить просто так."],["in","Кто ещё будет?"],["out","Семья. И кое-кто, кого ты давно не видел."],["date","Вторник, 1 декабря"],["in","Ладно. Буду 11-го."],["out","Спасибо, брат."],["in","Только давай без сюрпризов на этот раз."]]}
+];
+const list=document.getElementById('list'),conv=document.getElementById('conversation'),chatsEl=document.getElementById('chats');
+const monthIndex={'января':0,'февраля':1,'марта':2,'апреля':3,'мая':4,'июня':5,'июля':6,'августа':7,'сентября':8,'октября':9,'ноября':10,'декабря':11};
+const monthShort=['янв.','фев.','мар.','апр.','мая','июн.','июл.','авг.','сен.','окт.','нояб.','дек.'];
+function dateFromLabel(label){const m=label.match(/(\d{1,2})\s+(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)(?:\s+(\d{4}))?/i);if(!m)return null;const year=m[3]?Number(m[3]):2026;return new Date(year,monthIndex[m[2].toLowerCase()],Number(m[1]));}
+function normalizeChronology(items){let activeDate=null;const grouped=new Map();items.forEach((item,index)=>{if(item[0]==='date'){activeDate=dateFromLabel(item[1]);if(!activeDate)return;const key=activeDate.getFullYear()+'-'+String(activeDate.getMonth()+1).padStart(2,'0')+'-'+String(activeDate.getDate()).padStart(2,'0');if(!grouped.has(key))grouped.set(key,{date:item[1],items:[]});return;}if(!activeDate)return;const key=activeDate.getFullYear()+'-'+String(activeDate.getMonth()+1).padStart(2,'0')+'-'+String(activeDate.getDate()).padStart(2,'0');if(!grouped.has(key))grouped.set(key,{date:'',items:[]});grouped.get(key).items.push({item,index});});return [...grouped.entries()].sort((a,b)=>a[0].localeCompare(b[0])).flatMap(([,group])=>[...(group.date?[['date',group.date]]:[]),...group.items.sort((a,b)=>a.index-b.index).map(x=>x.item)]);}
+function latestChatDate(c){for(let i=c.messages.length-1;i>=0;i--){if(c.messages[i][0]==='date'){const d=dateFromLabel(c.messages[i][1]);if(d)return d.getTime();}}return 0;}
+chats.forEach(c=>{c.messages=normalizeChronology(c.messages);const d=new Date(latestChatDate(c));if(latestChatDate(c))c.time=d.getDate()+' '+monthShort[d.getMonth()];});
+chats.sort((a,b)=>latestChatDate(b)-latestChatDate(a));
+function lastPreview(c){const last=[...c.messages].reverse().find(x=>['in','out','outread','deleted'].includes(x[0]));return last?last[1]:''}
+function draw(q=''){chatsEl.innerHTML='';chats.filter(c=>(c.name+' '+lastPreview(c)).toLowerCase().includes(q.toLowerCase())).forEach(c=>{let r=document.createElement('div');r.className='chatrow';let a=document.createElement('div');a.className='avatar '+c.cls;a.textContent=c.initial;let i=document.createElement('div');i.className='info';let l=document.createElement('div');l.className='line';let n=document.createElement('div');n.className='name';n.textContent=c.name;let t=document.createElement('div');t.className='time';t.textContent=c.time;l.append(n,t);let p=document.createElement('div');p.className='preview';p.textContent=lastPreview(c);i.append(l,p);let ch=document.createElement('div');ch.className='chev';ch.textContent='›';r.append(a,i,ch);r.onclick=()=>openChat(c);chatsEl.append(r)})}
+function openChat(c){list.style.display='none';conv.style.display='flex';let a=document.getElementById('convavatar');a.className='convavatar '+c.cls;a.textContent=c.initial;document.getElementById('convname').textContent=c.name;let m=document.getElementById('messages');m.innerHTML='';c.messages.forEach(x=>{let e=document.createElement('div');if(x[0]==='date'){e.className='date';e.textContent=x[1];m.append(e);return}if(x[0]==='deleted'){e.className='deleted';e.textContent=x[1];m.append(e);return}e.className='bubble '+(x[0]==='out'||x[0]==='outread'?'outgoing':'incoming');e.textContent=x[1];m.append(e);if(x[0]==='outread'){let receipt=document.createElement('div');receipt.className='receipt';receipt.textContent='Прочитано';m.append(receipt)}});m.scrollTop=m.scrollHeight}
+document.getElementById('back').onclick=()=>{conv.style.display='none';list.style.display='flex'};
+document.getElementById('search').oninput=e=>draw(e.target.value);draw();
+</script>
+</body></html>
